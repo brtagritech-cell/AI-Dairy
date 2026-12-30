@@ -435,59 +435,61 @@ export function CalendarHome({
                   )}
                 </div>
 
-                {/* Color-coded dots */}
-                <div className="mt-1 flex items-center justify-center gap-1">
-                  {hasAny ? (
-                    <>
-                      {info!.reminders > 0 && (
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            isSelected ? 'bg-amber-200' : 'bg-rose-500'
-                          }`}
-                          title={`${info!.reminders} reminder(s)`}
-                        />
-                      )}
-                      {info!.todos > 0 && (
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            isSelected ? 'bg-white' : 'bg-[#5B4DFB]'
-                          }`}
-                          title={`${info!.todos} task(s)`}
-                        />
-                      )}
-                      {info!.shopping > 0 && (
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            isSelected ? 'bg-emerald-200' : 'bg-emerald-500'
-                          }`}
-                          title={`${info!.shopping} shopping item(s)`}
-                        />
-                      )}
-                      {info!.notes > 0 && (
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            isSelected ? 'bg-sky-200' : 'bg-violet-500'
-                          }`}
-                          title={`${info!.notes} note(s)`}
-                        />
-                      )}
-                    </>
-                  ) : (
-                    <span className="h-1.5 w-1.5 opacity-0" />
+                {/* Color-coded dots + clean inline count pill (no overlap!) */}
+                <div className="mt-auto flex w-full items-center justify-between gap-1 pt-1.5">
+                  <div className="flex items-center gap-1">
+                    {hasAny ? (
+                      <>
+                        {info!.reminders > 0 && (
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              isSelected ? 'bg-amber-200' : 'bg-rose-500'
+                            }`}
+                            title={`${info!.reminders} reminder(s)`}
+                          />
+                        )}
+                        {info!.todos > 0 && (
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              isSelected ? 'bg-white' : 'bg-[#5B4DFB]'
+                            }`}
+                            title={`${info!.todos} task(s)`}
+                          />
+                        )}
+                        {info!.shopping > 0 && (
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              isSelected ? 'bg-emerald-200' : 'bg-emerald-500'
+                            }`}
+                            title={`${info!.shopping} shopping item(s)`}
+                          />
+                        )}
+                        {info!.notes > 0 && (
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              isSelected ? 'bg-sky-200' : 'bg-violet-500'
+                            }`}
+                            title={`${info!.notes} note(s)`}
+                          />
+                        )}
+                      </>
+                    ) : (
+                      <span className="h-1.5 w-1.5 opacity-0" />
+                    )}
+                  </div>
+
+                  {totalItems > 0 && (
+                    <span
+                      className={`hidden rounded-full px-1.5 py-[1px] text-[9px] font-bold leading-none sm:inline-flex ${
+                        isSelected
+                          ? 'bg-white/25 text-white'
+                          : 'bg-slate-100 text-slate-500 dark:bg-white/10 dark:text-slate-300'
+                      }`}
+                    >
+                      {totalItems}
+                    </span>
                   )}
                 </div>
-
-                {totalItems > 0 && (
-                  <span
-                    className={`hidden rounded-full px-1.5 text-[9px] font-semibold sm:block ${
-                      isSelected
-                        ? 'bg-white/20 text-white'
-                        : 'text-slate-400 dark:text-slate-500'
-                    }`}
-                  >
-                    {totalItems}
-                  </span>
-                )}
               </button>
             );
           })}

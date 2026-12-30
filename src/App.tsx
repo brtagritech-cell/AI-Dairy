@@ -2,12 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   Activity,
   ArrowUpRight,
+  BellRing,
+  Cake,
   Calendar,
   CalendarClock,
+  Check,
   CheckSquare,
+  Gift,
   MessageSquareHeart,
   Mic,
   Moon,
+  Plus,
   Settings,
   ShoppingBag,
   Sparkles,
@@ -815,39 +820,43 @@ export function App() {
                 </p>
               </div>
 
-              {/* Quick Bento Stat Pills */}
+              {/* Quick Bento Stat Cards */}
               <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {[
                   {
                     id: 'reminders' as ActiveView,
                     label: 'Alerts',
+                    sub: 'upcoming',
                     value: openRemindersCount,
-                    dot: 'bg-rose-500',
-                    tint: 'text-rose-600 dark:text-rose-300',
+                    iconBg: 'bg-rose-500/12 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300',
+                    hoverBorder: 'hover:border-rose-300/70',
                     icon: CalendarClock,
                   },
                   {
                     id: 'todos' as ActiveView,
                     label: 'Tasks',
+                    sub: 'open',
                     value: openTodosCount,
-                    dot: 'bg-[#5B4DFB]',
-                    tint: 'text-[#5B4DFB] dark:text-indigo-300',
+                    iconBg: 'bg-[#5B4DFB]/12 text-[#5B4DFB] dark:bg-indigo-500/20 dark:text-indigo-300',
+                    hoverBorder: 'hover:border-indigo-300/70',
                     icon: CheckSquare,
                   },
                   {
                     id: 'shopping' as ActiveView,
                     label: 'Shopping',
+                    sub: 'to buy',
                     value: openShoppingCount,
-                    dot: 'bg-emerald-500',
-                    tint: 'text-emerald-600 dark:text-emerald-300',
+                    iconBg: 'bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-300',
+                    hoverBorder: 'hover:border-emerald-300/70',
                     icon: ShoppingBag,
                   },
                   {
                     id: 'notes' as ActiveView,
                     label: 'Memories',
+                    sub: 'linked',
                     value: notesCount,
-                    dot: 'bg-violet-500',
-                    tint: 'text-violet-600 dark:text-violet-300',
+                    iconBg: 'bg-violet-500/12 text-violet-600 dark:bg-violet-500/20 dark:text-violet-300',
+                    hoverBorder: 'hover:border-violet-300/70',
                     icon: StickyNote,
                   },
                 ].map((stat) => {
@@ -857,21 +866,22 @@ export function App() {
                       key={stat.id}
                       type="button"
                       onClick={() => setView(stat.id)}
-                      className="glass-card group flex min-w-[116px] flex-col justify-between rounded-2xl p-3 text-left transition duration-200 hover:-translate-y-0.5"
+                      className={`kpi-glass group flex min-w-[126px] items-center justify-between gap-2.5 rounded-2xl p-3 text-left transition-all duration-200 hover:-translate-y-0.5 ${stat.hoverBorder}`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className={`inline-flex items-center gap-1.5 text-[11px] font-semibold ${stat.tint}`}>
-                          <Icon className="h-3.5 w-3.5" />
-                          {stat.label}
-                        </span>
-                        <ArrowUpRight className="h-3.5 w-3.5 text-slate-300 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-slate-600 dark:text-slate-600 dark:group-hover:text-slate-200" />
+                      <div className="flex items-center gap-2.5">
+                        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${stat.iconBg}`}>
+                          <Icon className="h-4 w-4" />
+                        </div>
+                        <div>
+                          <p className="font-[var(--font-display)] text-xl font-bold tabular-nums leading-none text-[#0F1222] dark:text-white">
+                            {stat.value}
+                          </p>
+                          <p className="mt-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                            {stat.label}
+                          </p>
+                        </div>
                       </div>
-                      <div className="mt-1.5 flex items-baseline gap-1.5">
-                        <span className="font-[var(--font-display)] text-2xl font-bold tabular-nums leading-none text-[#0F1222] dark:text-white">
-                          {stat.value}
-                        </span>
-                        <span className={`h-1.5 w-1.5 rounded-full ${stat.dot}`} />
-                      </div>
+                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 self-start text-slate-300 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-slate-600 dark:text-slate-600 dark:group-hover:text-slate-200" />
                     </button>
                   );
                 })}
@@ -880,8 +890,8 @@ export function App() {
 
             {/* Desktop Split Command Center: Voice Companion (Right 5 cols sticky) + Calendar & Agenda (Left 7 cols) */}
             <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
-              {/* Right on desktop, Top on mobile: AI Live Voice Companion */}
-              <div className="order-1 lg:sticky lg:top-24 lg:order-2 lg:col-span-5">
+              {/* Right on desktop, Top on mobile: Balanced Bento Companion Stack */}
+              <div className="order-1 space-y-4 lg:sticky lg:top-24 lg:order-2 lg:col-span-5">
                 <LiveVoiceChatBar
                   messages={data.messages}
                   selectedDateLabel={selectedDateHeading.badge || selectedDateHeading.title}
@@ -965,6 +975,166 @@ export function App() {
                     showToast('Live call ended');
                   }}
                 />
+
+                {/* Spotlight Reminder Card (eliminates dead right-column space!) */}
+                {(() => {
+                  const spotlight =
+                    data.reminders.find((r) => !r.completed && (r.category === 'birthday' || r.category === 'anniversary')) ||
+                    data.reminders.find((r) => !r.completed);
+                  if (!spotlight) return null;
+                  const relatedPrefs = findRelatedNotes(spotlight.person, spotlight.title, data.notes)
+                    .flatMap((n) => n.preferences)
+                    .slice(0, 3);
+                  return (
+                    <div className="glass-card relative overflow-hidden rounded-[24px] p-5 transition duration-200 hover:-translate-y-0.5">
+                      <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-rose-400/15 blur-2xl" />
+                      <div className="relative z-10 flex items-start justify-between gap-3">
+                        <div className="flex items-start gap-3">
+                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-rose-500 to-orange-400 text-white shadow-md shadow-rose-500/25">
+                            {spotlight.category === 'birthday' || spotlight.category === 'anniversary' ? (
+                              <Cake className="h-5 w-5" />
+                            ) : (
+                              <CalendarClock className="h-5 w-5" />
+                            )}
+                          </div>
+                          <div>
+                            <span className="text-[10px] font-bold uppercase tracking-widest text-rose-500 dark:text-rose-300">
+                              Spotlight Alert
+                            </span>
+                            <h3 className="font-[var(--font-display)] text-base font-bold text-[#0F1222] dark:text-white">
+                              {spotlight.title}
+                            </h3>
+                            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                              {new Date(spotlight.dateTime).toLocaleString([], {
+                                weekday: 'short',
+                                month: 'short',
+                                day: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </p>
+                          </div>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => triggerReminderAlert(spotlight, { speakForce: true })}
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-r from-rose-500 to-orange-500 px-3.5 py-2 text-[11px] font-bold text-white shadow-md shadow-rose-500/25 transition hover:brightness-105 active:scale-95"
+                        >
+                          <BellRing className="h-3.5 w-3.5" />
+                          Speak Alert
+                        </button>
+                      </div>
+
+                      {relatedPrefs.length > 0 && (
+                        <div className="relative z-10 mt-3.5 flex flex-wrap items-center gap-1.5 border-t border-slate-200/60 pt-3 dark:border-white/[0.06]">
+                          <span className="mr-0.5 inline-flex items-center gap-1 text-[10px] font-semibold text-slate-500 dark:text-slate-400">
+                            <Gift className="h-3 w-3 text-rose-500" />
+                            From notes:
+                          </span>
+                          {relatedPrefs.map((pref) => (
+                            <span
+                              key={pref}
+                              className="rounded-full bg-rose-50 px-2.5 py-0.5 text-[10px] font-semibold text-rose-600 ring-1 ring-rose-200/70 dark:bg-rose-500/15 dark:text-rose-200 dark:ring-rose-400/20"
+                            >
+                              {pref}
+                            </span>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })()}
+
+                {/* Daily Progress & Quick Focus Tasks Card */}
+                {(() => {
+                  const totalTasks = data.todos.length;
+                  const doneTasks = data.todos.filter((t) => t.completed).length;
+                  const pct = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
+                  const topOpen = data.todos.filter((t) => !t.completed).slice(0, 3);
+                  return (
+                    <div className="glass-card rounded-[24px] p-5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <span className="text-[10px] font-bold uppercase tracking-widest text-[#5B4DFB] dark:text-indigo-300">
+                            Daily Focus
+                          </span>
+                          <h3 className="font-[var(--font-display)] text-base font-bold text-[#0F1222] dark:text-white">
+                            {doneTasks} of {totalTasks} tasks complete
+                          </h3>
+                        </div>
+                        <span className="font-[var(--font-display)] text-xl font-bold tabular-nums aurora-text">
+                          {pct}%
+                        </span>
+                      </div>
+
+                      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-200/70 dark:bg-white/10">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#5B4DFB] via-[#8B5CF6] to-[#EC4899] transition-all duration-500"
+                          style={{ width: `${Math.max(pct, totalTasks > 0 && doneTasks === 0 ? 4 : pct)}%` }}
+                        />
+                      </div>
+
+                      <div className="mt-4 space-y-2">
+                        {topOpen.map((todo) => (
+                          <div
+                            key={todo.id}
+                            className="flex items-center justify-between gap-2.5 rounded-xl bg-white/70 px-3 py-2.5 ring-1 ring-slate-200/60 transition hover:bg-white dark:bg-white/[0.04] dark:ring-white/[0.06] dark:hover:bg-white/[0.08]"
+                          >
+                            <div className="flex min-w-0 items-center gap-2.5">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setData((prev) => ({
+                                    ...prev,
+                                    todos: prev.todos.map((t) =>
+                                      t.id === todo.id ? { ...t, completed: !t.completed } : t
+                                    ),
+                                  }))
+                                }
+                                className="flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-md border border-slate-300 bg-white transition hover:border-[#5B4DFB] dark:border-white/25 dark:bg-transparent"
+                                aria-label={`Complete ${todo.title}`}
+                              >
+                                {todo.completed && <Check className="h-3 w-3 text-[#5B4DFB]" />}
+                              </button>
+                              <span className="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">
+                                {todo.title}
+                              </span>
+                            </div>
+                            <span
+                              className={`shrink-0 rounded-full px-2 py-0.5 text-[9px] font-bold uppercase ${
+                                todo.priority === 'high'
+                                  ? 'bg-rose-100 text-rose-600 dark:bg-rose-500/20 dark:text-rose-300'
+                                  : todo.priority === 'medium'
+                                    ? 'bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300'
+                                    : 'bg-slate-200/80 text-slate-600 dark:bg-white/10 dark:text-slate-300'
+                              }`}
+                            >
+                              {todo.priority}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="mt-3 flex items-center justify-between pt-1">
+                        <button
+                          type="button"
+                          onClick={() => setView('todos')}
+                          className="text-[11px] font-semibold text-slate-500 transition hover:text-[#5B4DFB] dark:text-slate-400"
+                        >
+                          View all tasks →
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDumpOpen(true)}
+                          className="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-2.5 py-1 text-[11px] font-semibold text-[#5B4DFB] transition hover:bg-indigo-100 dark:bg-indigo-500/15 dark:text-indigo-200"
+                        >
+                          <Plus className="h-3 w-3" /> Quick voice task
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Left on desktop, Below on mobile: Calendar + Selected Date Agenda */}

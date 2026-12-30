@@ -99,6 +99,34 @@
   box-shadow: 0 14px 30px -8px rgba(139, 92, 246, 0.65);
 }
 
+.hero-mesh-card {
+  background-color: #4f46e5;
+  background-image:
+    radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+    radial-gradient(at 0% 0%, #4338ca 0px, transparent 55%),
+    radial-gradient(at 100% 0%, #9333ea 0px, transparent 52%),
+    radial-gradient(at 92% 100%, #ec4899 0px, transparent 52%),
+    radial-gradient(at 12% 100%, #3b82f6 0px, transparent 55%);
+  background-size: 18px 18px, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+}
+
+.kpi-glass {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 12px 30px -14px rgba(15, 23, 42, 0.08),
+    0 2px 6px -1px rgba(15, 23, 42, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.dark .kpi-glass {
+  background: rgba(16, 19, 32, 0.76);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  box-shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.55);
+}
+
 .aurora-text {
   background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
   -webkit-background-clip: text;

@@ -8,6 +8,7 @@ import {
   CalendarClock,
   Check,
   CheckSquare,
+  Cloud,
   Gift,
   MessageSquareHeart,
   Mic,
@@ -61,6 +62,9 @@ import { TalkBackPanel } from './components/TalkBackPanel';
 import { SettingsModal } from './components/SettingsModal';
 import { MultimodalLiveAgentModal } from './components/MultimodalLiveAgentModal';
 import { GeminiLiveTranslationModal } from './components/GeminiLiveTranslationModal';
+import { AuthModal } from './components/AuthModal';
+import { AuthScreen } from './components/AuthScreen';
+import { isSupabaseConfigured } from './services/supabaseClient';
 import {
   formatSelectedDateHeading,
   getTodayKey,
@@ -72,10 +76,11 @@ function makeId(prefix: string): string {
 }
 
 export function App() {
-  const [data, setData] = usePersistedAppData();
+  const [data, setData, cloud] = usePersistedAppData();
   const [view, setView] = useState<ActiveView>('home');
   const [dumpOpen, setDumpOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [authOpen, setAuthOpen] = useState(false);
   const [activeAlertId, setActiveAlertId] = useState<string | null>(null);
   const [alertPromptText, setAlertPromptText] = useState('');
   const [toast, setToast] = useState<string | null>(null);
@@ -84,6 +89,7 @@ export function App() {
   const [liveCallActive, setLiveCallActive] = useState(false);
   const [specialAgentOpen, setSpecialAgentOpen] = useState(false);
   const [translationOpen, setTranslationOpen] = useState(false);
+  const [guestMode, setGuestMode] = useState(false);
 
   const selectedDateRef = useRef(selectedDateKey);
   selectedDateRef.current = selectedDateKey;
@@ -693,6 +699,38 @@ export function App() {
     { id: 'log', label: 'Log', icon: Activity },
   ];
 
+  if (!cloud.authReady) {
+    return (
+      <div className="aurora-canvas flex min-h-screen items-center justify-center">
+        <div className="glass-card flex items-center gap-3 rounded-full px-5 py-3 text-sm font-semibold text-[#5B4DFB] dark:text-indigo-200">
+          <Sparkles className="h-4 w-4 animate-pulse" />
+          Loading AI Dairy…
+        </div>
+      </div>
+    );
+  }
+
+  if (isSupabaseConfigured && !cloud.user && !guestMode) {
+    return (
+      <AuthScreen
+        darkMode={data.settings.darkMode}
+        onToggleDarkMode={() =>
+          setData((prev) => ({
+            ...prev,
+            settings: { ...prev.settings, darkMode: !prev.settings.darkMode },
+          }))
+        }
+        onContinueAsGuest={() => setGuestMode(true)}
+        onSignedUpName={(name) =>
+          setData((prev) => ({
+            ...prev,
+            settings: { ...prev.settings, userName: name },
+          }))
+        }
+      />
+    );
+  }
+
   return (
     <div className="aurora-canvas min-h-screen text-[#0F1222] transition-colors duration-300 dark:text-[#F4F6FF]">
       {/* Floating Glass Header */}
@@ -731,7 +769,7 @@ export function App() {
             {navItems.map((it) => {
               const Icon = it.icon;
               const active = view === it.id;
-              return (
+  return (
                 <button
                   key={it.id}
                   type="button"
@@ -758,6 +796,35 @@ export function App() {
             >
               <Mic className="h-3.5 w-3.5" />
               15s Dump
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setAuthOpen(true)}
+              className={`inline-flex h-8 items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold transition ${
+                cloud.user
+                  ? cloud.syncState === 'error'
+                    ? 'border-rose-300 bg-rose-50 text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-200'
+                    : 'border-emerald-300/80 bg-emerald-50/90 text-emerald-700 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-200'
+                  : 'border-slate-200/80 bg-white/80 text-slate-700 hover:bg-white hover:text-[#5B4DFB] dark:border-white/10 dark:bg-white/5 dark:text-slate-200'
+              }`}
+              aria-label="Supabase Cloud Sync"
+              title={
+                cloud.user
+                  ? `Synced to Supabase (${cloud.user.email})`
+                  : 'Sign in to sync data with Supabase'
+              }
+            >
+              <Cloud className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">
+                {cloud.user
+                  ? cloud.syncState === 'saving'
+                    ? 'Saving…'
+                    : cloud.syncState === 'error'
+                      ? 'Sync Error'
+                      : 'Synced'
+                  : 'Sign In'}
+              </span>
             </button>
 
             <span className="rounded-full border border-slate-200/80 bg-white/80 px-2.5 py-1 text-[11px] font-bold tracking-wide text-slate-700 dark:border-white/10 dark:bg-white/5 dark:text-slate-200">
@@ -861,7 +928,7 @@ export function App() {
                   },
                 ].map((stat) => {
                   const Icon = stat.icon;
-                  return (
+  return (
                     <button
                       key={stat.id}
                       type="button"
@@ -985,7 +1052,7 @@ export function App() {
                   const relatedPrefs = findRelatedNotes(spotlight.person, spotlight.title, data.notes)
                     .flatMap((n) => n.preferences)
                     .slice(0, 3);
-                  return (
+  return (
                     <div className="glass-card relative overflow-hidden rounded-[24px] p-5 transition duration-200 hover:-translate-y-0.5">
                       <div className="pointer-events-none absolute -right-10 -top-10 h-28 w-28 rounded-full bg-rose-400/15 blur-2xl" />
                       <div className="relative z-10 flex items-start justify-between gap-3">
@@ -1052,7 +1119,7 @@ export function App() {
                   const doneTasks = data.todos.filter((t) => t.completed).length;
                   const pct = totalTasks === 0 ? 0 : Math.round((doneTasks / totalTasks) * 100);
                   const topOpen = data.todos.filter((t) => !t.completed).slice(0, 3);
-                  return (
+  return (
                     <div className="glass-card rounded-[24px] p-5">
                       <div className="flex items-center justify-between gap-2">
                         <div>
@@ -1537,7 +1604,7 @@ export function App() {
           ].map((it) => {
             const Icon = it.icon;
             const active = view === it.id;
-            return (
+  return (
               <button
                 key={it.id}
                 type="button"
@@ -1570,7 +1637,7 @@ export function App() {
           ].map((it) => {
             const Icon = it.icon;
             const active = view === it.id;
-            return (
+  return (
               <button
                 key={it.id}
                 type="button"
@@ -1752,6 +1819,22 @@ export function App() {
           showToast(`Saved note "${note.title}" on ${targetKey}`);
         }}
         onSelectCalendarDate={(dateKey) => setSelectedDateKey(dateKey)}
+      />
+
+      <AuthModal
+        open={authOpen}
+        onClose={() => setAuthOpen(false)}
+        user={cloud.user}
+        syncState={cloud.syncState}
+        syncError={cloud.syncError}
+        lastSyncedAt={cloud.lastSyncedAt}
+        onSyncNow={cloud.syncNow}
+        onSignedInName={(name) =>
+          setData((prev) => ({
+            ...prev,
+            settings: { ...prev.settings, userName: name },
+          }))
+        }
       />
 
       <SettingsModal

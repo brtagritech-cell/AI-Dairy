@@ -81,31 +81,39 @@ create trigger on_auth_user_created
   for each row execute function public.handle_new_ai_dairy_user();
 
 -- ============================================================================
--- Row Level Security (RLS) — each user can ONLY read/update their own row
+-- Table Grants & Row Level Security (RLS)
+-- Grant table access strictly to signed-in users (RLS enforces row ownership)
 -- ============================================================================
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on table public.ai_dairy_accounts to authenticated;
+
 alter table public.ai_dairy_accounts enable row level security;
 
 drop policy if exists "Users can view own account row" on public.ai_dairy_accounts;
 create policy "Users can view own account row"
   on public.ai_dairy_accounts
   for select
-  using (auth.uid() = id);
+  to authenticated
+  using ((select auth.uid()) = id);
 
 drop policy if exists "Users can insert own account row" on public.ai_dairy_accounts;
 create policy "Users can insert own account row"
   on public.ai_dairy_accounts
   for insert
-  with check (auth.uid() = id);
+  to authenticated
+  with check ((select auth.uid()) = id);
 
 drop policy if exists "Users can update own account row" on public.ai_dairy_accounts;
 create policy "Users can update own account row"
   on public.ai_dairy_accounts
   for update
-  using (auth.uid() = id)
-  with check (auth.uid() = id);
+  to authenticated
+  using ((select auth.uid()) = id)
+  with check ((select auth.uid()) = id);
 
 drop policy if exists "Users can delete own account row" on public.ai_dairy_accounts;
 create policy "Users can delete own account row"
   on public.ai_dairy_accounts
   for delete
-  using (auth.uid() = id);
+  to authenticated
+  using ((select auth.uid()) = id);

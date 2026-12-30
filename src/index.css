@@ -1,0 +1,450 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Bricolage Grotesque", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #f3f4f9;
+    color: #0f1222;
+    overflow-x: hidden;
+  }
+
+  .dark body {
+    background-color: #070911;
+    color: #f4f6ff;
+  }
+}
+
+/* Subtle Ambient Aurora Backdrop */
+.aurora-canvas {
+  background-color: #f3f4f9;
+  background-image:
+    radial-gradient(at 8% 4%, rgba(99, 91, 255, 0.14) 0px, transparent 42%),
+    radial-gradient(at 92% 8%, rgba(236, 72, 153, 0.10) 0px, transparent 38%),
+    radial-gradient(at 82% 88%, rgba(16, 185, 129, 0.08) 0px, transparent 40%),
+    radial-gradient(at 15% 82%, rgba(56, 189, 248, 0.11) 0px, transparent 42%);
+  background-attachment: fixed;
+}
+
+.dark .aurora-canvas {
+  background-color: #070911;
+  background-image:
+    radial-gradient(at 10% 4%, rgba(99, 91, 255, 0.24) 0px, transparent 42%),
+    radial-gradient(at 90% 8%, rgba(236, 72, 153, 0.16) 0px, transparent 38%),
+    radial-gradient(at 80% 90%, rgba(16, 185, 129, 0.12) 0px, transparent 40%),
+    radial-gradient(at 15% 82%, rgba(56, 189, 248, 0.14) 0px, transparent 44%);
+  background-attachment: fixed;
+}
+
+/* Frosted Pearl / Obsidian Glass Surfaces */
+.glass-card {
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 12px 36px -14px rgba(15, 23, 42, 0.08),
+    0 2px 6px -1px rgba(15, 23, 42, 0.03),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.dark .glass-card {
+  background: rgba(16, 19, 32, 0.72);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 18px 46px -16px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.glass-pill {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 10px 28px -10px rgba(15, 23, 42, 0.1),
+    0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.dark .glass-pill {
+  background: rgba(16, 19, 32, 0.8);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* Signature AI Aurora Gradient */
+.aurora-btn {
+  background: linear-gradient(135deg, #5b4dfb 0%, #8b5cf6 52%, #ec4899 100%);
+  box-shadow: 0 10px 24px -8px rgba(99, 91, 255, 0.55);
+}
+
+.aurora-btn:hover {
+  filter: brightness(1.06);
+  box-shadow: 0 14px 30px -8px rgba(139, 92, 246, 0.65);
+}
+
+.aurora-text {
+  background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #ec4899 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.dark .aurora-text {
+  background: linear-gradient(135deg, #a5b4fc 0%, #c4b5fd 48%, #f9a8d4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Subtle Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.25);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(100, 116, 139, 0.45);
+}
+
+/* Hide scrollbars on horizontal chip strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Next-Gen Voice Orb Animations */
+@keyframes aurora-spin {
+  0% {
+    background-position: 0% 50%;
+    transform: rotate(0deg);
+  }
+  50% {
+    background-position: 100% 50%;
+    transform: rotate(180deg);
+  }
+  100% {
+    background-position: 0% 50%;
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes orb-breathe {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 12px 34px -6px rgba(99, 91, 255, 0.5),
+      0 0 0 0 rgba(139, 92, 246, 0.26);
+  }
+  50% {
+    transform: scale(1.045);
+    box-shadow:
+      0 16px 42px -4px rgba(236, 72, 153, 0.48),
+      0 0 0 14px rgba(139, 92, 246, 0);
+  }
+}
+
+@keyframes orb-listening {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 rgba(244, 63, 94, 0.5),
+      0 0 0 14px rgba(251, 113, 133, 0.22),
+      0 14px 36px -6px rgba(244, 63, 94, 0.55);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow:
+      0 0 0 12px rgba(244, 63, 94, 0.18),
+      0 0 0 28px rgba(251, 113, 133, 0),
+      0 18px 46px -4px rgba(244, 63, 94, 0.65);
+  }
+}
+
+@keyframes orb-speaking {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow:
+      0 0 0 0 rgba(16, 185, 129, 0.45),
+      0 14px 36px -6px rgba(16, 185, 129, 0.5);
+  }
+  33% {
+    transform: scale(1.07);
+    box-shadow:
+      0 0 0 10px rgba(16, 185, 129, 0.18),
+      0 18px 44px -4px rgba(20, 184, 166, 0.55);
+  }
+  66% {
+    transform: scale(0.98);
+    box-shadow:
+      0 0 0 5px rgba(16, 185, 129, 0.24),
+      0 10px 28px -6px rgba(16, 185, 129, 0.42);
+  }
+}
+
+@keyframes wave-bar {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.aurora-orb-ring {
+  background: conic-gradient(from 0deg, #5b4dfb, #8b5cf6, #ec4899, #38bdf8, #5b4dfb);
+  animation: aurora-spin 9s linear infinite;
+}
+
+.animate-orb-breathe {
+  animation: orb-breathe 3.8s ease-in-out infinite;
+}
+
+.animate-orb-listening {
+  animation: orb-listening 1.25s ease-in-out infinite;
+}
+
+.animate-orb-speaking {
+  animation: orb-speaking 1.05s ease-in-out infinite;
+}
+
+/* Iconic Gemini Live glowing liquid pill */
+@keyframes gemini-pill-glow {
+  0%, 100% {
+    background-position: 0% 50%;
+    box-shadow: 0 8px 26px -4px rgba(99, 91, 255, 0.5), inset 0 6px 16px rgba(255, 255, 255, 0.72);
+    transform: scale(1);
+  }
+  50% {
+    background-position: 100% 50%;
+    box-shadow: 0 12px 34px -2px rgba(59, 130, 246, 0.65), inset 0 8px 20px rgba(255, 255, 255, 0.85);
+    transform: scale(1.04);
+  }
+}
+
+.gemini-live-pill {
+  background: radial-gradient(circle at 30% 100%, #1d4ed8 0%, #3b82f6 38%, #93c5fd 68%, #eff6ff 100%);
+  background-size: 160% 160%;
+  box-shadow: 0 8px 24px -4px rgba(59, 130, 246, 0.42), inset 0 8px 18px rgba(255, 255, 255, 0.85);
+}
+
+.gemini-live-pill-active {
+  animation: gemini-pill-glow 1.3s ease-in-out infinite;
+}
+
+/* Subtle entrance transition */
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* =====================================================================
+   UNIQUE COMPONENT STYLES — Sonic Deck Hardware Voice Console ONLY
+   (Intentionally distinct from the rest of the Aurora Glass app pages)
+   ===================================================================== */
+.font-mono-deck {
+  font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.sonic-chassis {
+  background:
+    radial-gradient(rgba(20, 19, 17, 0.085) 1px, transparent 1px),
+    linear-gradient(165deg, #f6f3ed 0%, #eae5dc 52%, #e2dcd1 100%);
+  background-size: 12px 12px, 100% 100%;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    0 24px 52px -22px rgba(24, 21, 16, 0.28),
+    0 4px 12px -4px rgba(24, 21, 16, 0.1),
+    inset 0 2px 0 rgba(255, 255, 255, 0.9),
+    inset 0 -3px 8px rgba(24, 21, 16, 0.06);
+}
+
+.dark .sonic-chassis {
+  background:
+    radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px),
+    linear-gradient(165deg, #1d1c1a 0%, #151412 58%, #100f0e 100%);
+  background-size: 12px 12px, 100% 100%;
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 28px 60px -22px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -3px 10px rgba(0, 0, 0, 0.5);
+}
+
+.sonic-oled {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 118, 38, 0.09) 0%, transparent 55%),
+    linear-gradient(180deg, #0d0d0c 0%, #131311 100%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 3px 14px rgba(0, 0, 0, 0.75),
+    0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+.dark .sonic-oled {
+  box-shadow:
+    inset 0 3px 16px rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+.sonic-oled-listening {
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(255, 72, 36, 0.24) 0%, transparent 62%),
+    linear-gradient(180deg, #110b09 0%, #150e0c 100%);
+}
+
+.sonic-oled-speaking {
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(0, 229, 155, 0.22) 0%, transparent 62%),
+    linear-gradient(180deg, #08120f 0%, #0d1512 100%);
+}
+
+.sonic-oled-thinking {
+  background:
+    radial-gradient(120% 100% at 50% 0%, rgba(245, 185, 66, 0.2) 0%, transparent 62%),
+    linear-gradient(180deg, #12100a 0%, #16130d 100%);
+}
+
+/* Tactile recessed keycap */
+.sonic-key {
+  background: linear-gradient(180deg, #ffffff 0%, #f1ede6 100%);
+  border: 1px solid rgba(24, 21, 16, 0.12);
+  box-shadow:
+    0 3px 0 rgba(24, 21, 16, 0.1),
+    0 6px 12px -6px rgba(24, 21, 16, 0.18),
+    inset 0 1px 0 #ffffff;
+  transition: transform 110ms ease, box-shadow 110ms ease, background 150ms ease;
+}
+
+.sonic-key:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 rgba(24, 21, 16, 0.14),
+    inset 0 2px 4px rgba(24, 21, 16, 0.08);
+}
+
+.dark .sonic-key {
+  background: linear-gradient(180deg, #272522 0%, #1c1a18 100%);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.55),
+    0 6px 12px -6px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+
+.dark .sonic-key:active {
+  transform: translateY(2px);
+  box-shadow:
+    0 1px 0 rgba(0, 0, 0, 0.65),
+    inset 0 2px 5px rgba(0, 0, 0, 0.45);
+}
+
+/* Signal orange machined trigger */
+.sonic-trigger-amber {
+  background: linear-gradient(180deg, #ff7a29 0%, #ea580c 100%);
+  border: 1px solid rgba(154, 52, 18, 0.45);
+  box-shadow:
+    0 4px 0 #b84209,
+    0 12px 24px -8px rgba(234, 88, 12, 0.55),
+    inset 0 1px 0 rgba(255, 232, 212, 0.65);
+  transition: transform 110ms ease, box-shadow 110ms ease;
+}
+
+.sonic-trigger-amber:active {
+  transform: translateY(3px);
+  box-shadow:
+    0 1px 0 #b84209,
+    0 4px 12px -4px rgba(234, 88, 12, 0.45);
+}
+
+.sonic-trigger-mint {
+  background: linear-gradient(180deg, #10e6a1 0%, #059669 100%);
+  border: 1px solid rgba(4, 120, 87, 0.5);
+  box-shadow:
+    0 4px 0 #047857,
+    0 12px 24px -8px rgba(16, 185, 129, 0.5),
+    inset 0 1px 0 rgba(209, 250, 229, 0.7);
+  transition: transform 110ms ease, box-shadow 110ms ease;
+}
+
+.sonic-trigger-red {
+  background: linear-gradient(180deg, #ff4d4f 0%, #dc2626 100%);
+  border: 1px solid rgba(153, 27, 27, 0.5);
+  box-shadow:
+    0 4px 0 #991b1b,
+    0 12px 26px -6px rgba(220, 38, 38, 0.6),
+    inset 0 1px 0 rgba(254, 202, 202, 0.65);
+  transition: transform 110ms ease, box-shadow 110ms ease;
+}
+
+/* Smooth fade-out top edge for transcript tape so messages never slice harshly */
+.sonic-tape-mask {
+  mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, black 14%, black 100%);
+}
+
+/* Dot-matrix LED eq animation */
+@keyframes sonic-eq {
+  0%, 100% {
+    transform: scaleY(0.18);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+}
+
+.sonic-dot-bar {
+  transform-origin: bottom center;
+}
+
+/* Fine scanline accent inside OLED */
+.sonic-scanlines {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0.025) 0px,
+    rgba(255, 255, 255, 0.025) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+}
+

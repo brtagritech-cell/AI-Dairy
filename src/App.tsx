@@ -64,7 +64,6 @@ import { MultimodalLiveAgentModal } from './components/MultimodalLiveAgentModal'
 import { GeminiLiveTranslationModal } from './components/GeminiLiveTranslationModal';
 import { AuthModal } from './components/AuthModal';
 import { AuthScreen } from './components/AuthScreen';
-import { isSupabaseConfigured } from './services/supabaseClient';
 import {
   formatSelectedDateHeading,
   getTodayKey,
@@ -89,7 +88,12 @@ export function App() {
   const [liveCallActive, setLiveCallActive] = useState(false);
   const [specialAgentOpen, setSpecialAgentOpen] = useState(false);
   const [translationOpen, setTranslationOpen] = useState(false);
-  const [guestMode, setGuestMode] = useState(false);
+
+  useEffect(() => {
+    if (!cloud.user) {
+      setAuthOpen(false);
+    }
+  }, [cloud.user]);
 
   const selectedDateRef = useRef(selectedDateKey);
   selectedDateRef.current = selectedDateKey;
@@ -710,7 +714,7 @@ export function App() {
     );
   }
 
-  if (isSupabaseConfigured && !cloud.user && !guestMode) {
+  if (!cloud.user) {
     return (
       <AuthScreen
         darkMode={data.settings.darkMode}
@@ -720,7 +724,6 @@ export function App() {
             settings: { ...prev.settings, darkMode: !prev.settings.darkMode },
           }))
         }
-        onContinueAsGuest={() => setGuestMode(true)}
         onSignedUpName={(name) =>
           setData((prev) => ({
             ...prev,

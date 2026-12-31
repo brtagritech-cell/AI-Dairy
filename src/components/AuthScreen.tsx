@@ -21,7 +21,6 @@ import { isSupabaseConfigured, supabase } from '../services/supabaseClient';
 interface AuthScreenProps {
   darkMode: boolean;
   onToggleDarkMode: () => void;
-  onContinueAsGuest: () => void;
   onSignedUpName?: (name: string) => void;
 }
 
@@ -48,7 +47,6 @@ const EQ_DELAYS = [0, 0.14, 0.28, 0.08, 0.32, 0.18, 0.24, 0.04, 0.2];
 export function AuthScreen({
   darkMode,
   onToggleDarkMode,
-  onContinueAsGuest,
   onSignedUpName,
 }: AuthScreenProps) {
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
@@ -58,11 +56,13 @@ export function AuthScreen({
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [signInFailed, setSignInFailed] = useState(false);
   const [feedback, setFeedback] = useState<{ kind: 'error' | 'success'; text: string } | null>(null);
 
   const switchMode = (next: 'signin' | 'signup') => {
     setMode(next);
     setFeedback(null);
+    setSignInFailed(false);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -70,7 +70,7 @@ export function AuthScreen({
     if (!supabase) {
       setFeedback({
         kind: 'error',
-        text: 'Supabase is not configured in this build. Continue as guest or add VITE_SUPABASE_URL & VITE_SUPABASE_ANON_KEY.',
+        text: 'Supabase is not configured in this build. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY to .env.local (or GitHub Actions Secrets), then restart/rebuild to sign in.',
       });
       return;
     }
@@ -91,6 +91,7 @@ export function AuthScreen({
 
     setSubmitting(true);
     setFeedback(null);
+    setSignInFailed(false);
 
     try {
       if (mode === 'signup') {
@@ -129,7 +130,11 @@ export function AuthScreen({
           password,
         });
         if (error) {
-          setFeedback({ kind: 'error', text: error.message });
+          setSignInFailed(true);
+          setFeedback({
+            kind: 'error',
+            text: `${error.message}. New to AI Dairy? Create an account to get started.`,
+          });
           return;
         }
         setFeedback({ kind: 'success', text: 'Welcome back! Loading your diary…' });
@@ -260,8 +265,11 @@ export function AuthScreen({
 
             {!isSupabaseConfigured && (
               <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-100">
-                Supabase env keys aren&apos;t set in this build. You can still use{' '}
-                <strong>Continue as guest</strong> below.
+                Supabase environment variables aren&apos;t set in this build. Add{' '}
+                <code className="font-mono">VITE_SUPABASE_URL</code> and{' '}
+                <code className="font-mono">VITE_SUPABASE_ANON_KEY</code> to{' '}
+                <code className="font-mono">.env.local</code> (or GitHub Actions Secrets), then
+                restart/rebuild to sign in.
               </div>
             )}
 
@@ -352,16 +360,28 @@ export function AuthScreen({
 
               {feedback && (
                 <div
-                  className={`flex items-start gap-2 rounded-2xl px-3.5 py-2.5 text-xs ${
+                  className={`space-y-2 rounded-2xl px-3.5 py-2.5 text-xs ${
                     feedback.kind === 'error'
                       ? 'border border-rose-200 bg-rose-50 text-rose-800 dark:border-rose-500/30 dark:bg-rose-500/15 dark:text-rose-200'
                       : 'border border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-500/30 dark:bg-emerald-500/15 dark:text-emerald-200'
                   }`}
                 >
-                  {feedback.kind === 'success' && (
-                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                  <div className="flex items-start gap-2">
+                    {feedback.kind === 'success' && (
+                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+                    )}
+                    <span>{feedback.text}</span>
+                  </div>
+                  {mode === 'signin' && signInFailed && (
+                    <button
+                      type="button"
+                      onClick={() => switchMode('signup')}
+                      className="inline-flex items-center gap-1 font-bold text-[#5B4DFB] hover:underline dark:text-indigo-300"
+                    >
+                      Sign up with this email
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </button>
                   )}
-                  <span>{feedback.text}</span>
                 </div>
               )}
 
@@ -381,7 +401,7 @@ export function AuthScreen({
               </button>
             </form>
 
-            {/* Footer toggle & guest option */}
+            {/* Footer toggle */}
             <div className="space-y-3 border-t border-slate-200/70 pt-4 text-center dark:border-white/10">
               <p className="text-xs text-slate-600 dark:text-slate-400">
                 {mode === 'signin' ? "Don't have an account? " : 'Already have an account? '}
@@ -393,14 +413,6 @@ export function AuthScreen({
                   {mode === 'signin' ? 'Sign Up' : 'Sign In'}
                 </button>
               </p>
-
-              <button
-                type="button"
-                onClick={onContinueAsGuest}
-                className="text-[11px] font-medium text-slate-500 transition hover:text-slate-800 hover:underline dark:text-slate-400 dark:hover:text-white"
-              >
-                Continue as guest (saved in this browser only)
-              </button>
 
               <p className="flex items-center justify-center gap-1.5 text-[10px] text-slate-400">
                 <ShieldCheck className="h-3 w-3 text-emerald-500" />
